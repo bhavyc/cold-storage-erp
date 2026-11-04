@@ -14,15 +14,12 @@ export default withAuth(
 
     // 2. MANAGER
     if (role === "MANAGER") {
-      // MANAGER cannot access admin settings, billing, accounts, or reports
+      // MANAGER cannot access /admin/settings, /admin/tds, /admin/narrations, /admin/users
       if (
         pathname.startsWith("/admin/settings") ||
         pathname.startsWith("/admin/tds") ||
         pathname.startsWith("/admin/narrations") ||
-        pathname.startsWith("/admin/users") ||
-        pathname.startsWith("/billing") ||
-        pathname.startsWith("/accounts") ||
-        pathname.startsWith("/reports")
+        pathname.startsWith("/admin/users")
       ) {
         return NextResponse.redirect(new URL("/unauthorized", req.url));
       }
@@ -69,20 +66,19 @@ export default withAuth(
     callbacks: {
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;
-        
+
         // Public paths that don't require authentication
         const publicPaths = [
           "/admin/login",
           "/admin/register",
           "/api/admin/register",
-          "/api/admin/forgot-password",
           "/unauthorized",
         ];
 
         // If the current path is public, starts with /api/auth, or starts with /api/client, allow access
         if (
-          publicPaths.includes(pathname) || 
-          pathname.startsWith("/api/auth") || 
+          publicPaths.includes(pathname) ||
+          pathname.startsWith("/api/auth") ||
           pathname.startsWith("/api/client")
         ) {
           return true;
@@ -99,6 +95,6 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/((?!api/auth|api/client|api/admin/register|api/admin/forgot-password|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api/auth|api/client|api/admin/register|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
 };
 

@@ -10,6 +10,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Mobile number is required" }, { status: 400 });
     }
 
+    // Static bypass for App Store / Google Play Store Reviewers
+    if (mobile === "1234567890") {
+      return NextResponse.json({
+        success: true,
+        message: "OTP sent (Reviewer Demo OTP: 123456)",
+        email: "re******@apple.com",
+        devMode: true,
+      });
+    }
+
     // 1. Search if there's a Party with this mobile number in their mobiles array
     const party = await prisma.party.findFirst({
       where: {

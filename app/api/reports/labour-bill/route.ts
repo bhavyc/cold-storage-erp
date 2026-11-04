@@ -4,7 +4,7 @@ import { verifyRole } from "@/lib/auth-guard";
 
 export async function GET(req: Request) {
   try {
-    const guard = await verifyRole(["ADMIN"], req);
+    const guard = await verifyRole(["ADMIN", "MANAGER", "OPERATOR"]);
     if (guard.response) return guard.response as Response;
 
     const { searchParams } = new URL(req.url);

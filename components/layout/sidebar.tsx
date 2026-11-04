@@ -31,7 +31,11 @@ export function Sidebar() {
     if (userRole === "ADMIN") return route;
 
     if (userRole === "MANAGER") {
-      const hiddenMenus = ["Utilities", "Chamber Billing", "Accounts"];
+      const name = session?.user?.name || "";
+      const isLevel3 = name.startsWith("[M3]") || (!name.startsWith("[M1]") && !name.startsWith("[M2]"));
+      const hiddenMenus = isLevel3 
+        ? ["Utilities"] 
+        : ["Utilities", "Chamber Billing", "Accounts"];
       if (hiddenMenus.includes(route.title)) return null;
       return route;
     }
@@ -53,7 +57,7 @@ export function Sidebar() {
       if (route.title === "Chamber Out" && route.submenu) {
         return {
           ...route,
-          submenu: route.submenu.filter(sub => 
+          submenu: route.submenu.filter(sub =>
             sub.title === "Material Outward (GP)" || sub.title === "Simple Gate Pass"
           )
         };
@@ -104,8 +108,8 @@ export function Sidebar() {
                       href={sub.href!}
                       className={cn(
                         "block p-2 rounded-md text-xs transition-all",
-                        pathname === sub.href 
-                          ? "bg-blue-600 text-white shadow-md font-semibold" 
+                        pathname === sub.href
+                          ? "bg-blue-600 text-white shadow-md font-semibold"
                           : "text-gray-400 hover:text-white hover:bg-gray-700"
                       )}
                     >
@@ -128,7 +132,7 @@ export function Sidebar() {
               {session?.user?.name || "Admin"}
             </span>
           </div>
-          <button 
+          <button
             onClick={() => signOut({ callbackUrl: "/admin/login" })}
             className="p-2 hover:bg-red-500/10 text-gray-400 hover:text-red-400 rounded-lg transition-colors group"
             title="Logout"

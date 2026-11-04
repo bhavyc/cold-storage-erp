@@ -6,7 +6,7 @@ import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST(req: Request) {
   try {
-    const guard = await verifyRole(["ADMIN"], req);
+    const guard = await verifyRole(["ADMIN", "MANAGER"]);
     if (guard.response) return guard.response as Response;
 
     const body = await req.json();
@@ -59,7 +59,7 @@ export async function POST(req: Request) {
         where: { key: { in: ['RENT_INCOME_ID', 'CGST_OUTPUT_ID', 'SGST_OUTPUT_ID', 'IGST_OUTPUT_ID', 'ROUNDOFF_LEDGER_ID'] } }
       });
       const getSetting = (key: string) => settings.find(s => s.key === key)?.value;
-      
+
       const incomeId = getSetting('RENT_INCOME_ID');
       const cgstId = getSetting('CGST_OUTPUT_ID');
       const sgstId = getSetting('SGST_OUTPUT_ID');
@@ -71,21 +71,13 @@ export async function POST(req: Request) {
 
       if (incomeId && partyLedger) {
         const autoVocNo = await getNextNumber("VOC", tx);
-        
-        // Calculate pre-tax revenue: netAmount - cgst - sgst - igst - roundOff
-        const netAmtNum = invoice.netAmount.toNumber();
-        const cgstNum = invoice.cgst.toNumber();
-        const sgstNum = invoice.sgst.toNumber();
-        const igstNum = invoice.igst.toNumber();
-        const roundOffNum = invoice.roundOff.toNumber();
-        const totalPreTaxRevenue = new Prisma.Decimal((netAmtNum - cgstNum - sgstNum - igstNum - roundOffNum).toFixed(2));
 
         // Build credit entries dynamically (only non-zero amounts)
         const creditEntries: any[] = [
-          // Rent Income = Total pre-tax revenue (Rent + Labour, less discount)
-          { ledgerId: incomeId, debit: 0, credit: totalPreTaxRevenue, narration: "Storage Rent Earned" }
+          // Rent Income = Taxable Value only (NOT net amount)
+          { ledgerId: incomeId, debit: 0, credit: invoice.taxableValue, narration: "Storage Rent Earned" }
         ];
-        
+
         // CGST Payable
         if (cgstId && Number(invoice.cgst) > 0) {
           creditEntries.push({ ledgerId: cgstId, debit: 0, credit: invoice.cgst, narration: `CGST @${totals.cgstAmt > 0 ? '9%' : '0%'}` });
@@ -101,11 +93,11 @@ export async function POST(req: Request) {
         // Round-Off (can be Dr or Cr)
         if (roundOffId && Number(invoice.roundOff) !== 0) {
           const ro = Number(invoice.roundOff);
-          creditEntries.push({ 
-            ledgerId: roundOffId, 
-            debit: ro < 0 ? new Prisma.Decimal(Math.abs(ro)) : 0, 
-            credit: ro > 0 ? new Prisma.Decimal(ro) : 0, 
-            narration: "Round Off Adjustment" 
+          creditEntries.push({
+            ledgerId: roundOffId,
+            debit: ro < 0 ? new Prisma.Decimal(Math.abs(ro)) : 0,
+            credit: ro > 0 ? new Prisma.Decimal(ro) : 0,
+            narration: "Round Off Adjustment"
           });
         }
 
@@ -133,7 +125,7 @@ export async function POST(req: Request) {
       if (party?.paymentPreference === "Cash" && partyLedger) {
         const cashSetting = await tx.systemSettings.findUnique({ where: { key: "CASH_LEDGER_ID" } });
         const cashLedgerId = cashSetting?.value;
-        
+
         if (cashLedgerId) {
           const receiptVocNo = await getNextNumber("VOC", tx);
           await tx.voucher.create({
@@ -152,7 +144,7 @@ export async function POST(req: Request) {
               }
             }
           });
-          
+
           // Mark Invoice as Paid
           await tx.invoice.update({
             where: { id: invoice.id },
@@ -178,45 +170,3 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
-
-// 3. GET: Specific saved invoice ki details nikalne ke liye
-export async function GET(req: Request) {
-  try {
-    const { searchParams } = new URL(req.url);
-    const id = searchParams.get("id");
-
-    if (!id) {
-      return NextResponse.json({ error: "Invoice ID is required" }, { status: 400 });
-    }
-
-    const guard = await verifyRole(["ADMIN", "MANAGER", "OPERATOR", "GATEKEEPER"]);
-    if (guard.response) return guard.response as Response;
-
-    const invoice = await prisma.invoice.findUnique({
-      where: { id },
-      include: {
-        party: true,
-        items: {
-          include: {
-            lot: {
-              include: {
-                item: true,
-                unit: true
-              }
-            }
-          }
-        }
-      }
-    });
-
-    if (!invoice) {
-      return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(invoice);
-  } catch (error: any) {
-    console.error("INVOICE_GET_ERR:", error);
-    return NextResponse.json({ error: "Failed to fetch invoice details" }, { status: 500 });
-  }
-}
-

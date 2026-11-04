@@ -19,25 +19,25 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.username || !credentials?.password) return null;
-        
-        const user = await prisma.user.findUnique({ 
-          where: { username: credentials.username } 
+
+        const user = await prisma.user.findUnique({
+          where: { username: credentials.username }
         });
 
         if (!user || !user.status) {
           throw new Error("User not found or account disabled");
         }
-        
+
         const isMatch = await bcrypt.compare(credentials.password, user.password);
         if (!isMatch) {
           throw new Error("Invalid username or password");
         }
-        
-        return { 
-          id: user.id, 
-          name: user.name, 
+
+        return {
+          id: user.id,
+          name: user.name,
           role: user.role,
-          username: user.username 
+          username: user.username
         } as any;
       }
     })
