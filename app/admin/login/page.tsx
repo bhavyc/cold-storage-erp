@@ -68,8 +68,7 @@ export default function LoginPage() {
         toast.error(result.error);
       } else {
         toast.success("Welcome back!");
-        router.push("/");
-        router.refresh();
+        window.location.href = "/";
       }
     } catch (error) {
       toast.error("An unexpected error occurred");

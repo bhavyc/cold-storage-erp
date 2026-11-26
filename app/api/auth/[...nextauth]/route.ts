@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as any,
   session: { strategy: "jwt" },
+  useSecureCookies: false,
   pages: {
     signIn: "/admin/login",
   },
