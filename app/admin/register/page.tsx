@@ -42,21 +42,21 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-[#0f172a] overflow-hidden z-[9999]">
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#0f172a] p-4 py-8 overflow-y-auto">
       {/* Background decoration */}
-      <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-emerald-600/10 rounded-full blur-[120px]"></div>
+      <div className="fixed top-[-20%] right-[-10%] w-[50%] h-[50%] bg-emerald-600/10 rounded-full blur-[120px] pointer-events-none"></div>
 
-      <div className="relative w-full max-w-lg p-8">
-        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-8 shadow-2xl">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-600 mb-4 shadow-lg shadow-emerald-600/30">
-              <UserPlus className="text-white w-8 h-8" />
+      <div className="relative w-full max-w-lg my-auto">
+        <div className="bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-600 mb-3 sm:mb-4 shadow-lg shadow-emerald-600/30">
+              <UserPlus className="text-white w-7 h-7 sm:w-8 sm:h-8" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Create Admin Account</h1>
-            <p className="text-emerald-200/60 font-medium">Initialize system access</p>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1 sm:mb-2">Create Admin Account</h1>
+            <p className="text-emerald-200/60 font-medium text-sm sm:text-base">Initialize system access</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <div className="space-y-2 md:col-span-2">
               <label className="text-sm font-semibold text-emerald-100 ml-1">Full Name</label>
               <div className="relative group">
