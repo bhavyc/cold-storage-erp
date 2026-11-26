@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST(req: Request) {
   try {
+    const guard = await verifyRole(["ADMIN", "MANAGER", "ACCOUNTANT"], req);
+    if (guard.response) return guard.response as Response;
+
     const { searchParams } = new URL(req.url);
     const type = searchParams.get("type"); // Rent, Purchase, Sale, Voucher
 

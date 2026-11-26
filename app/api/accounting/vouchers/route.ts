@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getNextNumber } from "@/lib/sequence-engine"; // Import Sequence Engine
+import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST(req: Request) {
   try {
+    const guard = await verifyRole(["ADMIN", "MANAGER", "ACCOUNTANT"], req);
+    if (guard.response) return guard.response as Response;
+
     const body = await req.json();
     const { header, items } = body;
 
@@ -66,6 +70,9 @@ export async function POST(req: Request) {
 
 export async function GET(req: Request) {
   try {
+    const guard = await verifyRole(["ADMIN", "MANAGER", "ACCOUNTANT"], req);
+    if (guard.response) return guard.response as Response;
+
     const { searchParams } = new URL(req.url);
     
     // Naye UI Filters ko capture karna

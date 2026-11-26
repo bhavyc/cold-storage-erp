@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
+import { verifyRole } from "@/lib/auth-guard";
 
-export async function GET(request: Request) {
-  // Delegate directly to the comprehensive admin seed-demo-data handler
-  const { origin } = new URL(request.url);
-  const res = await fetch(`${origin}/api/admin/seed-demo-data`);
-  const data = await res.json();
-  return NextResponse.json(data);
+export async function GET() {
+  const guard = await verifyRole(["ADMIN"]);
+  if (guard.response) return guard.response as Response;
+
+  return NextResponse.json(
+    { error: "Use POST /api/admin/seed-demo-data from Admin Dashboard." },
+    { status: 403 }
+  );
 }

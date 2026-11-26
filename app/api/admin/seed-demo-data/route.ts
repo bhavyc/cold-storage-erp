@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST() {
   return handleSeed();
@@ -11,6 +12,9 @@ export async function GET() {
 
 async function handleSeed() {
   try {
+    const guard = await verifyRole(["ADMIN"]);
+    if (guard.response) return guard.response as Response;
+
     const demoMobile = "1234567890";
 
     // 1. Ensure Category exists

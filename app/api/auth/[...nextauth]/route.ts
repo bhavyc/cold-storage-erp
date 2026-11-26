@@ -4,10 +4,24 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
+const forceHttpsCookies = process.env.FORCE_HTTPS_COOKIES === "true";
+
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma) as any,
   session: { strategy: "jwt" },
-  useSecureCookies: false,
+  secret: process.env.NEXTAUTH_SECRET,
+  useSecureCookies: forceHttpsCookies,
+  cookies: {
+    sessionToken: {
+      name: forceHttpsCookies ? "__Secure-next-auth.session-token" : "next-auth.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: forceHttpsCookies,
+      },
+    },
+  },
   pages: {
     signIn: "/admin/login",
   },

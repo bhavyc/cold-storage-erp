@@ -1,8 +1,10 @@
 import { withAuth } from "next-auth/middleware";
 import { NextResponse } from "next/server";
 
+const forceHttpsCookies = process.env.FORCE_HTTPS_COOKIES === "true";
+
 export default withAuth(
-  function middleware(req) {
+  function proxy(req) {
     const token = req.nextauth?.token;
     const role = token?.role as string | undefined;
     const { pathname } = req.nextUrl;
@@ -63,6 +65,11 @@ export default withAuth(
     return NextResponse.next();
   },
   {
+    cookies: {
+      sessionToken: {
+        name: forceHttpsCookies ? "__Secure-next-auth.session-token" : "next-auth.session-token",
+      },
+    },
     callbacks: {
       authorized: ({ token, req }) => {
         const { pathname } = req.nextUrl;
@@ -72,7 +79,7 @@ export default withAuth(
           "/admin/login",
           "/admin/register",
           "/api/admin/register",
-          "/api/admin/seed-demo-data",
+          "/api/admin/forgot-password",
           "/unauthorized",
         ];
 
@@ -96,6 +103,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/((?!api/auth|api/client|api/admin/register|api/admin/seed-demo-data|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api/auth|api/client|api/admin/register|api/admin/forgot-password|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
 };
-

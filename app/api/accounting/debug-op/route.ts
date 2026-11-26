@@ -1,10 +1,23 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyRole } from "@/lib/auth-guard";
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: Request) {
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+export async function GET() {
   try {
+    const guard = await verifyRole(["ADMIN"]);
+    if (guard.response) return guard.response as Response;
+
     const ledgers = await prisma.ledger.findMany({ include: { group: true } });
     let opAsset = 0;
     let opLiab = 0;
@@ -22,7 +35,7 @@ export async function GET(req: Request) {
         else { opLiab -= Number(l.openingBalance); b = -Number(l.openingBalance); }
       }
       
-      html += `<tr><td>${l.name}</td><td>${l.group.groupType}</td><td>${l.openingMode}</td><td>${l.openingBalance}</td><td>${a}</td><td>${b}</td></tr>`;
+      html += `<tr><td>${escapeHtml(l.name)}</td><td>${escapeHtml(l.group.groupType)}</td><td>${escapeHtml(l.openingMode)}</td><td>${escapeHtml(l.openingBalance)}</td><td>${a}</td><td>${b}</td></tr>`;
     });
 
     html += `<tr><td colspan='4'>Total Op Asset</td><td colspan='2'>${opAsset}</td></tr>`;

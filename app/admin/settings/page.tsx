@@ -35,11 +35,6 @@ export default function SystemSettingsPage() {
         initialMappings[s.key] = s.value;
       });
       
-      // Default to "8888" if ADMIN_RECOVERY_PIN is not in database
-      if (initialMappings["ADMIN_RECOVERY_PIN"] === undefined) {
-        initialMappings["ADMIN_RECOVERY_PIN"] = "8888";
-      }
-      
       setMappings(initialMappings);
     } catch (err) {
       toast.error("Settings load karne mein fail!");
@@ -161,9 +156,10 @@ export default function SystemSettingsPage() {
           <div className="space-y-1">
             <label className="font-black text-gray-500 uppercase text-[9px] tracking-wider block">Admin Recovery PIN (4 Digits)</label>
             <input 
-              type="text" 
+              type="password" 
               maxLength={4}
               pattern="[0-9]{4}"
+              placeholder="Set secret 4-digit PIN"
               className="w-full border-2 border-slate-100 p-2 text-center font-black text-indigo-700 outline-none focus:border-indigo-400 bg-white"
               value={mappings["ADMIN_RECOVERY_PIN"] || ""}
               onChange={(e) => setMappings({...mappings, "ADMIN_RECOVERY_PIN": e.target.value.replace(/\D/g, "")})}

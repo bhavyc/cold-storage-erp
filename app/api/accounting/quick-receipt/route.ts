@@ -2,9 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { getNextNumber } from "@/lib/sequence-engine";
+import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST(req: Request) {
   try {
+    const guard = await verifyRole(["ADMIN", "MANAGER", "ACCOUNTANT"], req);
+    if (guard.response) return guard.response as Response;
+
     const { invoiceId, paymentMode } = await req.json();
 
     return await prisma.$transaction(async (tx) => {

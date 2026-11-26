@@ -64,11 +64,13 @@ export async function POST(request: Request) {
 
     let emailSent = false;
 
-    console.log(`\n=================== OTP GENERATED ===================`);
-    console.log(`Mobile: ${mobile}`);
-    console.log(`Email: ${party.email}`);
-    console.log(`OTP Code: ${otp}`);
-    console.log(`=====================================================\n`);
+    if (process.env.NODE_ENV !== "production") {
+      console.log(`\n=================== OTP GENERATED ===================`);
+      console.log(`Mobile: ${mobile}`);
+      console.log(`Email: ${party.email}`);
+      console.log(`OTP Code: ${otp}`);
+      console.log(`=====================================================\n`);
+    }
 
     if (emailHost && emailUser && emailPass) {
       try {

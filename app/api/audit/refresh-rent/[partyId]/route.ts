@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
+import { verifyRole } from "@/lib/auth-guard";
 
 export async function POST(req: Request, props: { params: Promise<{ partyId: string }> }) {
+  const guard = await verifyRole(["ADMIN", "MANAGER", "ACCOUNTANT"], req);
+  if (guard.response) return guard.response as Response;
+
   const params = await props.params;
   const { partyId } = params;
 
