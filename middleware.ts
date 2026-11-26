@@ -72,6 +72,7 @@ export default withAuth(
           "/admin/login",
           "/admin/register",
           "/api/admin/register",
+          "/api/admin/seed-demo-data",
           "/unauthorized",
         ];
 
@@ -95,6 +96,6 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: ["/((?!api/auth|api/client|api/admin/register|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api/auth|api/client|api/admin/register|api/admin/seed-demo-data|admin/login|admin/register|_next/static|_next/image|favicon.ico).*)"],
 };
 
